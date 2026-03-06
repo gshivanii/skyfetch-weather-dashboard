@@ -1,91 +1,49 @@
-const apiKey = "b9afca4ff0f37f7f1582d5ac278cf57d"; // ← replace with your real key
-const baseUrl = "https://api.openweathermap.org/data/2.5/weather";
+// Your OpenWeatherMap API Key
+const API_KEY = 'b9afca4ff0f37f7f1582d5ac278cf57d';  // Replace with your actual API key
+const API_URL = 'https://api.openweathermap.org/data/2.5/weather';
 
-// DOM elements
-const cityInput = document.getElementById("cityInput");
-const searchBtn = document.getElementById("searchBtn");
-const loading = document.getElementById("loading");
-const errorDiv = document.getElementById("error");
-
-// Weather display elements (adjust IDs to match your HTML)
-const cityNameEl = document.getElementById("city-name");
-const tempEl = document.getElementById("temperature");
-const descEl = document.getElementById("description");
-const iconEl = document.getElementById("weather-icon");
-const humidityEl = document.getElementById("humidity");
-const windEl = document.getElementById("wind");
-
-// Hide error/loading by default
-function hideMessages() {
-  loading.classList.add("hidden");
-  errorDiv.classList.add("hidden");
+// Function to fetch weather data
+function getWeather(city) {
+    // Build the complete URL
+    const url = `${API_URL}?q=${city}&appid=${API_KEY}&units=metric`;
+    
+    // Make API call using Axios
+    axios.get(url)
+        .then(function(response) {
+            // Success! We got the data
+            console.log('Weather Data:', response.data);
+            displayWeather(response.data);
+        })
+        .catch(function(error) {
+            // Something went wrong
+            console.error('Error fetching weather:', error);
+            document.getElementById('weather-display').innerHTML = 
+                '<p class="loading">Could not fetch weather data. Please try again.</p>';
+        });
 }
 
-function showLoading() {
-  hideMessages();
-  loading.classList.remove("hidden");
+// Function to display weather data
+function displayWeather(data) {
+    // Extract the data we need
+    const cityName = data.name;
+    const temperature = Math.round(data.main.temp);
+    const description = data.weather[0].description;
+    const icon = data.weather[0].icon;
+    const iconUrl = `https://openweathermap.org/img/wn/${icon}@2x.png`;
+    
+    // Create HTML to display
+    const weatherHTML = `
+        <div class="weather-info">
+            <h2 class="city-name">${cityName}</h2>
+            <img src="${iconUrl}" alt="${description}" class="weather-icon">
+            <div class="temperature">${temperature}°C</div>
+            <p class="description">${description}</p>
+        </div>
+    `;
+    
+    // Put it on the page
+    document.getElementById('weather-display').innerHTML = weatherHTML;
 }
 
-function showError(message) {
-  hideMessages();
-  errorDiv.textContent = message;
-  errorDiv.classList.remove("hidden");
-}
-
-// Main async function to fetch and display weather
-async function fetchAndDisplayWeather(city) {
-  if (!city.trim()) {
-    showError("Please enter a city name.");
-    return;
-  }
-
-  showLoading();
-
-  try {
-    const response = await fetch(
-      `${baseUrl}?q=${encodeURIComponent(city)}&units=metric&appid=${apiKey}`
-    );
-
-    if (!response.ok) {
-      if (response.status === 404) {
-        throw new Error("City not found. Please check the spelling.");
-      }
-      throw new Error(`API error: ${response.status}`);
-    }
-
-    const data = await response.json();
-
-    // Update UI
-    cityNameEl.textContent = `${data.name}, ${data.sys.country}`;
-    tempEl.textContent = `${Math.round(data.main.temp)} °C`;
-    descEl.textContent = data.weather[0].description;
-    iconEl.src = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
-    iconEl.alt = data.weather[0].description;
-    humidityEl.textContent = `Humidity: ${data.main.humidity}%`;
-    windEl.textContent = `Wind: ${data.wind.speed} m/s`;
-
-    hideMessages(); // success → hide loading/error
-  } catch (error) {
-    console.error(error);
-    if (error.message.includes("City not found")) {
-      showError(error.message);
-    } else {
-      showError("Something went wrong. Please try again later.");
-    }
-  }
-}
-
-// Event listeners
-searchBtn.addEventListener("click", () => {
-  fetchAndDisplayWeather(cityInput.value);
-});
-
-// Optional: Search on Enter key
-cityInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    fetchAndDisplayWeather(cityInput.value);
-  }
-});
-
-// Optional: Load a default city when page loads
-// fetchAndDisplayWeather("Tambaram");  // or your city
+// Call the function when page loads
+getWeather('London');
