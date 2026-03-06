@@ -47,3 +47,76 @@ function displayWeather(data) {
 
 // Call the function when page loads
 getWeather('London');
+
+// Weather App Constructor Function
+function WeatherApp(apiKey) {
+    // Store the API key (needed for all API requests)
+    this.apiKey = apiKey;
+
+    // Store the base API URLs we'll use
+    this.apiUrl = 'https://api.openweathermap.org/data/2.5/weather';
+    this.forecastUrl = 'https://api.openweathermap.org/data/2.5/forecast';
+
+    // Get references to important DOM elements and store them as properties
+    this.searchBtn = document.getElementById('search-btn');
+    this.cityInput = document.getElementById('city-input');
+    this.weatherDisplay = document.getElementById('weather-display');
+
+    // Automatically initialize event listeners when the object is created
+    this.init();
+}
+
+// Add methods to the prototype (better for memory/performance)
+WeatherApp.prototype.init = function() {
+    // Make sure all required elements exist
+    if (!this.searchBtn || !this.cityInput || !this.weatherDisplay) {
+        console.error('WeatherApp: Required DOM elements not found');
+        return;
+    }
+
+    // Add click event listener to the search button
+    this.searchBtn.addEventListener('click', () => {
+        this.handleSearch();
+    });
+
+    // Bonus: Allow pressing Enter in the input field to search
+    this.cityInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            this.handleSearch();
+        }
+    });
+};
+
+WeatherApp.prototype.handleSearch = function() {
+    const city = this.cityInput.value.trim();
+
+    if (!city) {
+        this.showError('Please enter a city name');
+        return;
+    }
+
+    // Clear previous content & show loading state
+    this.weatherDisplay.innerHTML = '<p class="loading">Fetching weather...</p>';
+
+    // Fetch current weather
+    this.fetchWeather(city);
+};
+
+// You can add more methods later (we'll implement these in next steps)
+WeatherApp.prototype.fetchWeather = function(city) {
+    // To be implemented - fetch current weather from API
+    console.log(`Fetching weather for: ${city}`);
+};
+
+WeatherApp.prototype.showError = function(message) {
+    this.weatherDisplay.innerHTML = `
+        <div class="error-message">
+            <p>${message}</p>
+        </div>
+    `;
+};
+
+// Optional: You can add a loading state helper if you want
+WeatherApp.prototype.showLoading = function() {
+    this.weatherDisplay.innerHTML = '<p class="loading">Loading weather data...</p>';
+};
