@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SkyFetch - Weather Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>SkyFetch</h1>
+      <p>Real-time Weather Dashboard</p>
+    </header>
+
+    <!-- Search Section -->
+    <section class="search-section">
+      <div class="search-box">
+        <input 
+          type="text" 
+          id="city-input" 
+          placeholder="Enter city name..." 
+          autocomplete="off"
+        />
+        <button id="search-btn">
+          <i class="fas fa-search"></i> Search
+        </button>
+      </div>
+    </section>
+
+    <!-- Recent Searches -->
+    <section id="recent-searches-section" class="recent-searches-section">
+      <div class="recent-header">
+        <h3>Recent Searches</h3>
+        <button id="clear-history-btn" class="clear-history-btn">
+          Clear
+        </button>
+      </div>
+      <div id="recent-searches-container"></div>
+    </section>
+
+    <!-- Weather Display Area -->
+    <main id="weather-display" class="weather-display">
+      <!-- Welcome / Loading / Error states will be injected here -->
+    </main>
+
+    <!-- Forecast Section -->
+    <section id="forecast-section" class="forecast-section">
+      <h2>5-Day Forecast</h2>
+      <div id="forecast-container" class="forecast-container"></div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
